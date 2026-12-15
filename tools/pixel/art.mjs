@@ -84,6 +84,32 @@ function icon(c, x, y, rows, main, shade) {
 }
 
 export const ICONS = {
+  bars: [
+    '............',
+    '.....##.....',
+    '.....##.....',
+    '.....##.....',
+    '.##..##.....',
+    '.##..##..##.',
+    '.##..##..##.',
+    '.##..##..##.',
+    '.##..##..##.',
+    '.++..++..++.',
+    '............',
+  ],
+  chef: [
+    '...##..##...',
+    '..########..',
+    '.##########.',
+    '.##########.',
+    '..########..',
+    '...######...',
+    '...######...',
+    '...+#+#+#...',
+    '...######...',
+    '...++++++...',
+    '............',
+  ],
   player: [
     '....####....',
     '...######...',
@@ -193,6 +219,8 @@ const GLYPHS = {
   linkedin: ['..###..', '.#...#.', '#######', '#######', '###.###', '#######', '#######'],
   leetcode: ['.##.##.', '.#...#.', '.#...#.', '#.....#', '.#...#.', '.#...#.', '.##.##.'],
   globe: ['..###..', '.#.#.#.', '#######', '#..#..#', '#######', '.#.#.#.', '..###..'],
+  codechef: ['.#.#.#.', '#######', '#######', '.#####.', '.#####.', '.......', '.#####.'],
+  codeforces: ['...#...', '...#...', '##.#...', '##.#.##', '##.#.##', '##.#.##', '##.#.##'],
 };
 
 // ------------------------------------------------------------------ sprites
@@ -744,7 +772,7 @@ export function questCard({ kind, kindColor, title, desc, lang, langColor, statu
 // ------------------------------------------------------------ connect button
 
 export function button({ label, glyph }) {
-  const w = 88;
+  const w = Math.max(88, 18 + new Canvas(1, 1).measure(label) + 20);
   const c = new Canvas(w, 20);
   c.box(0, 0, w, 20, { fill: C.raised, border: C.line });
   c.hline(1, 1, w - 2, C.mute);
@@ -801,10 +829,25 @@ export function footer() {
 
 // --------------------------------------------------------------- live: wins
 
+// Codeforces rank and CodeChef star colours, mapped onto the palette.
+const CF_RANK = {
+  newbie: C.gray,
+  pupil: C.g3,
+  specialist: C.cyan,
+  expert: C.blue,
+  'candidate master': C.purple,
+  master: C.amber,
+  'international master': C.amber,
+  grandmaster: C.red,
+  'international grandmaster': C.red,
+  'legendary grandmaster': C.red,
+};
+const CC_STAR = { 1: C.gray, 2: C.g3, 3: C.blue, 4: C.purple, 5: C.yellow, 6: C.amber, 7: C.red };
+
 export function achievements(data) {
-  const { leetcode: lc, github: gh, syncedAt } = data;
-  const c = new Canvas(320, 104);
-  c.box(0, 0, 320, 104, { fill: C.panel, border: C.line, notch: 2 });
+  const { leetcode: lc, github: gh, codeforces: cf, codechef: cc, syncedAt } = data;
+  const c = new Canvas(320, 148);
+  c.box(0, 0, 320, 148, { fill: C.panel, border: C.line, notch: 2 });
 
   const tiles = [
     {
@@ -854,6 +897,30 @@ export function achievements(data) {
       label: 'CONTRIBUTIONS',
       detail: [['ON GITHUB · PAST YEAR', C.dim]],
     },
+    {
+      icon: 'bars',
+      color: CF_RANK[cf.rank] ?? C.gray,
+      shade: C.line,
+      value: String(cf.rating),
+      label: 'CODEFORCES RATING',
+      detail: [
+        [cf.rank.toUpperCase(), CF_RANK[cf.rank] ?? C.gray],
+        [' · MAX ', C.dim],
+        [String(cf.maxRating), C.text],
+      ],
+    },
+    {
+      icon: 'chef',
+      color: CC_STAR[cc.stars] ?? C.gray,
+      shade: C.line,
+      value: String(cc.rating),
+      label: 'CODECHEF RATING',
+      detail: [
+        [`${cc.stars}★`, CC_STAR[cc.stars] ?? C.gray],
+        [' · MAX ', C.dim],
+        [String(cc.maxRating), C.text],
+      ],
+    },
   ];
 
   tiles.forEach((t, i) => {
@@ -865,6 +932,7 @@ export function achievements(data) {
     c.text(x + 29, y + 7, t.value, C.g1, { scale: 2 });
     c.text(x + 28, y + 6, t.value, C.bright, { scale: 2 });
     c.text(x + 28, y + 23, t.label, t.color);
+    if (c.measure(t.label) > 120) throw new Error(`Achievement label too wide: ${t.label}`);
     let dx = x + 28;
     for (const [s, col] of t.detail) dx = c.text(dx, y + 31, s, col) + 1;
     if (dx > x + 148) throw new Error(`Achievement detail too wide: ${t.label}`);
@@ -886,12 +954,12 @@ export function achievements(data) {
     }
   });
 
-  const foot = `SYNCED ${syncedAt} · LEETCODE + GITHUB GRAPHQL`;
-  c.text(Math.round(160 - c.measure(foot) / 2), 93, foot, C.mute);
+  const foot = `SYNCED ${syncedAt} · UPDATED DAILY`;
+  c.text(Math.round(160 - c.measure(foot) / 2), 137, foot, C.mute);
 
   return c.toSVG({
     title: 'Achievements',
-    desc: `LeetCode ${lc.badge} badge, rating ${Math.round(lc.rating)}, top ${lc.topPercentage} percent. ${lc.solved.all} problems solved (${lc.solved.easy} easy, ${lc.solved.medium} medium, ${lc.solved.hard} hard). ${lc.contests} rated contests. ${gh.total} GitHub contributions in the last year. Synced ${syncedAt}.`,
+    desc: `LeetCode ${lc.badge} badge, rating ${Math.round(lc.rating)}, top ${lc.topPercentage} percent. ${lc.solved.all} problems solved (${lc.solved.easy} easy, ${lc.solved.medium} medium, ${lc.solved.hard} hard). ${lc.contests} rated contests. Codeforces ${cf.rating} (${cf.rank}, max ${cf.maxRating}, ${cf.contests} contests). CodeChef ${cc.rating} (${cc.stars} star, max ${cc.maxRating}, ${cc.contests} contests). ${gh.total} GitHub contributions in the last year. Synced ${syncedAt}.`,
   });
 }
 
@@ -986,4 +1054,325 @@ export function activity(data) {
     title: 'Contribution activity',
     desc: `${total} GitHub contributions in the last year. Longest streak ${longest} days, current streak ${current} days, best day ${best[1]} contributions on ${best[0]}.`,
   });
+}
+
+// -------------------------------------------------------------- race banner
+// An original pixel race car (#26, flame decals) overtaking a rival on a
+// night road. The road, curbs, posts and skyline scroll; the cars bob and
+// their wheels spin. Static fallback: both cars mid-race, everything drawn.
+
+// Two body models: spans per row [x0, x1], wheel centres, window rows.
+const RACER = {
+  spans: [
+    [24, 40], [21, 43], [19, 45], [17, 47], [16, 49],
+    [3, 53], [2, 57], [1, 60], [0, 62], [0, 63], [0, 63], [0, 63], [0, 63], [0, 62], [1, 61], [2, 60],
+  ],
+  wheels: [13, 50],
+  wy: 15,
+  wr: 5.4,
+  glass: 4,
+  pillar: [31, 32],
+  shoulder: 5,
+  shade: 13,
+  roundel: [20, 6],
+  flames: [[6, 16], [7, 24], [8, 12], [9, 20], [10, 9], [11, 15]],
+  nose: 61,
+};
+const RIVAL = {
+  spans: [[15, 27], [13, 29], [11, 31], [10, 33], [2, 37], [1, 41], [0, 43], [0, 43], [0, 43], [0, 42], [1, 41]],
+  wheels: [9, 34],
+  wy: 10,
+  wr: 4,
+  glass: 3,
+  pillar: [21, 22],
+  shoulder: 4,
+  shade: 9,
+  roundel: [13, 5],
+  stripe: 6,
+  nose: 41,
+};
+
+function drawCar(c, ox, oy, M, { body, shade, hi, accent, accent2, number }) {
+  const m = new Set();
+  M.spans.forEach(([a, b], y) => {
+    for (let x = a; x <= b; x++) {
+      if (y >= M.wy - M.wr && M.wheels.some((wx) => Math.hypot(x - wx, y - M.wy) < M.wr + 1.2)) continue;
+      m.add(`${x},${y}`);
+    }
+  });
+  const has = (x, y) => m.has(`${x},${y}`);
+  const top = M.spans[0][0];
+  for (const k of m) {
+    const [x, y] = k.split(',').map(Number);
+    const edge = !has(x - 1, y) || !has(x + 1, y) || !has(x, y - 1) || !has(x, y + 1);
+    let col = body;
+    if (edge) col = C.void;
+    else if (y <= M.glass - 1 + 1 && y >= 1 && x > top - 6 && !M.pillar.includes(x) && M.spans[y][0] + 1 < x && x < M.spans[y][1] - 0) {
+      col = (x - y) % 9 === 0 || (x - y) % 9 === 1 ? C.blue : C.night;
+    } else if (y === M.shoulder) col = hi;
+    else if (y >= M.shade) col = shade;
+    c.px(ox + x, oy + y, col);
+  }
+  // Flames sweeping back from the nose, or a plain racing stripe
+  if (M.flames) {
+    for (const [y, len] of M.flames) {
+      const end = M.nose - 2;
+      for (let x = end - len; x <= end; x++) {
+        if (!has(x - 1, y) || !has(x + 1, y)) continue;
+        const t = (x - (end - len)) / len;
+        const col = t < 0.18 ? C.redHi : t < 0.5 ? accent2 : accent;
+        c.px(ox + x, oy + y, col);
+      }
+      c.px(ox + end - len - 1, oy + y, null);
+    }
+  } else {
+    for (let x = 0; x <= M.nose; x++) if (has(x - 1, M.stripe) && has(x + 1, M.stripe)) c.px(ox + x, oy + M.stripe, C.bright);
+  }
+  // Number roundel
+  const [rx, ry] = M.roundel;
+  if (number) {
+  const nw = c.measure(number) + 4;
+  const nx = ox + rx;
+  const ny = oy + ry;
+  c.rect(nx + 1, ny, nw, 9, C.bright);
+  c.vline(nx, ny + 1, 7, C.bright);
+  c.vline(nx + nw + 1, ny + 1, 7, C.bright);
+  c.text(nx + 3, ny + 1, number, C.void);
+  }
+  // Lights
+  c.rect(ox + M.nose, oy + M.shoulder + 3, 2, 2, C.yellow);
+  c.px(ox + M.nose + 1, oy + M.shoulder + 3, C.bright);
+  c.vline(ox + 1, oy + M.shoulder + 1, 3, C.redHi);
+  // Rear wing
+  c.rect(ox - 1, oy + M.shoulder - 4, 12, 2, C.mute);
+  c.hline(ox - 1, oy + M.shoulder - 4, 12, C.gray);
+  c.vline(ox + 3, oy + M.shoulder - 2, 2, C.mute);
+  c.vline(ox + 7, oy + M.shoulder - 2, 2, C.mute);
+}
+
+function drawWheel(c, cx, cy, R, f) {
+  const r = Math.ceil(R);
+  for (let y = -r; y <= r; y++) {
+    for (let x = -r; x <= r; x++) {
+      const d = Math.hypot(x, y);
+      if (d > R) continue;
+      let col = C.void;
+      if (d < R - 1.2) col = C.raised;
+      if (d < R * 0.55) col = C.gray;
+      if (d < 1) col = C.bright;
+      c.px(cx + x, cy + y, col);
+    }
+  }
+  const k = Math.max(1, Math.round(R * 0.4));
+  const spokes = f ? [[-k, -k], [k, k], [-k, k], [k, -k]] : [[0, -k - 1], [0, k + 1], [-k - 1, 0], [k + 1, 0]];
+  for (const [x, y] of spokes) c.px(cx + x, cy + y, C.void);
+}
+
+function car(c, id, x, y, M, look, drive) {
+  const layers = [`${id}b`, `${id}w0`, `${id}w1`, `${id}x`];
+  c.use(`${id}b`, `${id}b`);
+  const last = M.spans.length - 1;
+  c.rect(x + 2, y + M.wy + Math.ceil(M.wr) - 1, M.spans[last][1] + 1, 2, C.void);
+  drawCar(c, x, y, M, look);
+  for (let i = 0; i < 2; i++) {
+    const cls = `${id}w${i}`;
+    c.use(cls, cls, i ? ' opacity="0"' : '');
+    for (const wx of M.wheels) drawWheel(c, x + wx, y + M.wy, M.wr, i);
+    const kf = i === 0 ? '0%{opacity:1}50%{opacity:0}' : '0%{opacity:0}50%{opacity:1}';
+    c.style(`.${cls}{animation:${cls} .16s steps(1,end) infinite}@keyframes ${cls}{${kf}}`);
+  }
+  // Exhaust flicker
+  c.use(`${id}x`, `${id}x`);
+  const ey = y + M.shade - 1;
+  c.rect(x - 4, ey, 4, 2, C.amber);
+  c.rect(x - 6, ey, 2, 1, C.red);
+  c.px(x - 2, ey - 1, C.yellow);
+  blink(c, `${id}x`, 0.24);
+  for (const l of layers) {
+    c.wrap(l, `${id}bob`);
+    c.wrap(l, `${id}drive`);
+  }
+  c.style(`.${id}bob{animation:${id}bob .5s steps(1,end) infinite}@keyframes ${id}bob{0%{transform:translateY(0)}50%{transform:translateY(-1px)}}`);
+  c.style(`.${id}drive{animation:${id}drive ${drive.dur}s ${drive.ease} infinite}@keyframes ${id}drive{${drive.kf}}`);
+  c.use('base');
+}
+
+function scroll(c, layer, period, dur, clipBox) {
+  c.clip(layer, ...clipBox);
+  c.style(`.${layer}{animation:${layer} ${dur}s linear infinite}@keyframes ${layer}{0%{transform:translateX(0)}100%{transform:translateX(-${period}px)}}`);
+}
+
+export function race() {
+  const W = 320;
+  const H = 104;
+  const PAD = 120; // scrolling layers draw this far past the right edge
+  const c = new Canvas(W + PAD, H);
+  const inner = [1, 1, W - 2, H - 2];
+  const HZ = 46;
+
+  // Sky: void into night, dithered bands, purple glow at the horizon
+  for (let y = 1; y < HZ; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      const t = y / HZ;
+      let col = C.void;
+      if (t > 0.8) col = C.purpleDk;
+      else if (t > 0.66) col = (x + y) % 2 ? C.purpleDk : C.night;
+      else if (t > 0.42) col = C.night;
+      else if (t > 0.3) col = (x + y) % 2 ? C.night : C.void;
+      c.px(x, y, col);
+    }
+  }
+  // Big striped sunset
+  const sx = 214;
+  const r = 32;
+  for (let y = HZ - r; y < HZ; y++) {
+    const band = (y - (HZ - r)) / r;
+    const gap = band > 0.4 && (HZ - y) % (band > 0.7 ? 3 : 4) === 0;
+    if (gap) continue;
+    for (let x = sx - r; x <= sx + r; x++) {
+      if (Math.hypot(x - sx, y - HZ) > r) continue;
+      c.px(x, y, band < 0.25 ? C.yellow : band < 0.5 ? C.amber : band < 0.75 ? C.redHi : C.red);
+    }
+  }
+  // Stars, two twinkle groups
+  c.use('stars', 'stars');
+  for (const [x, y] of [[14, 6], [40, 13], [71, 4], [98, 17], [131, 8], [160, 3], [262, 5], [290, 6], [306, 15], [118, 22], [58, 24], [180, 9]]) c.px(x, y, C.bright);
+  blink(c, 'stars', 2.4, { low: 0.3 });
+  c.use('stars2', 'stars2');
+  for (const [x, y] of [[26, 15], [85, 9], [145, 14], [240, 4], [276, 12], [314, 4]]) c.px(x, y, C.blue);
+  blink(c, 'stars2', 3.1, { delay: 1, low: 0.2 });
+
+  // Skyline silhouettes, scrolling slowly (period 96)
+  c.use('city', 'city');
+  const bld = [[0, 12, 8], [14, 8, 13], [24, 14, 6], [40, 7, 11], [49, 12, 15], [63, 9, 7], [74, 8, 12], [84, 10, 9]];
+  for (let rep = 0; rep * 96 < W + PAD; rep++) {
+    for (const [bx, bw, bh] of bld) {
+      const x0 = rep * 96 + bx;
+      c.rect(x0, HZ - bh, bw, bh, C.bg);
+      c.hline(x0, HZ - bh, bw, C.raised);
+      for (let wy = HZ - bh + 3; wy < HZ - 1; wy += 3) {
+        for (let wx = x0 + 2; wx < x0 + bw - 1; wx += 3) {
+          if ((wx * 7 + wy * 13) % 5 < 2) c.px(wx, wy, (wx + wy) % 3 ? C.amber : C.cyan);
+        }
+      }
+    }
+  }
+  scroll(c, 'city', 96, 9, [1, 1, W - 2, HZ - 1]);
+
+  // Lamp posts (period 80)
+  c.use('posts', 'posts');
+  for (let x = 6; x < W + PAD; x += 80) {
+    c.vline(x, HZ - 24, 24, C.mute);
+    c.hline(x, HZ - 24, 6, C.mute);
+    c.rect(x + 5, HZ - 23, 3, 1, C.yellow);
+    for (let i = 0; i < 5; i++) for (let j = -i; j <= i; j += 2) c.px(x + 6 + j, HZ - 21 + i, i % 2 ? C.amberDk : C.amber);
+  }
+  scroll(c, 'posts', 80, 0.9, [1, 1, W - 2, HZ]);
+
+  // Road
+  c.use('base');
+  c.rect(1, HZ, W - 2, H - HZ - 1, C.panel);
+  for (let y = HZ + 5; y < H - 4; y += 6) for (let x = 1 + ((y * 5) % 7); x < W - 1; x += 9) c.px(x, y, C.raised);
+
+  // Curbs (period 8) and lane dashes (period 24)
+  c.use('curb', 'curb');
+  for (let x = 0; x < W + PAD; x++) {
+    const col = Math.floor(x / 4) % 2 ? C.bright : C.red;
+    c.rect(x, HZ, 1, 3, col);
+    c.rect(x, H - 5, 1, 3, col);
+  }
+  c.hline(0, HZ + 3, W + PAD, C.void);
+  scroll(c, 'curb', 8, 0.16, inner);
+  c.use('lane', 'lane');
+  for (let x = 0; x < W + PAD; x += 24) c.rect(x, 70, 12, 2, C.amber);
+  scroll(c, 'lane', 24, 0.3, inner);
+
+  // Rival, far lane: gets overtaken, loops right to left
+  car(c, 'rv', 196, HZ + 6, RIVAL, { body: C.blue, shade: C.blueDk, hi: C.bright, number: null }, {
+    dur: 6,
+    ease: 'linear',
+    kf: '0%{transform:translateX(150px)}100%{transform:translateX(-260px)}',
+  });
+  // Speed lines, then the hero: near lane, surges forward and eases back
+  c.use('speed', 'speed');
+  for (const [y, len, off] of [[78, 22, 0], [84, 32, 8], [90, 16, 4]]) c.hline(96 - len - off - 8, y, len, C.dim);
+  c.wrap('speed', 'hrdrive');
+  blink(c, 'speed', 0.3, { low: 0.2 });
+  car(c, 'hr', 96, 75, RACER, { body: C.red, shade: C.redDk, hi: C.redHi, accent: C.yellow, accent2: C.amber, number: '26' }, {
+    dur: 6,
+    ease: 'ease-in-out',
+    kf: '0%{transform:translateX(-36px)}50%{transform:translateX(40px)}100%{transform:translateX(-36px)}',
+  });
+
+  // HUD
+  c.use('hud', 'hud');
+  c.box(6, 5, 74, 13, { fill: C.void, border: C.g1 });
+  c.text(10, 8, '▶ NIGHT RACE', C.g3);
+  c.box(W - 102, 5, 22, 13, { fill: C.amberDk, border: C.amber });
+  c.text(W - 97, 8, 'P1', C.bright);
+  c.box(W - 76, 5, 70, 13, { fill: C.void, border: C.g1 });
+  c.text(W - 72, 8, 'SPD', C.dim);
+  c.use('base');
+  frames(c, 'spd', 3, 0.9, (i) => {
+    c.use(`spd${i}`);
+    c.text(W - 52, 8, `${['286', '288', '291'][i]} KM/H`, C.bright);
+  });
+
+  // Frame on top of everything
+  c.use('frame');
+  c.box(0, 0, W, H, { fill: null, border: C.line, notch: 2 });
+
+  return c.toSVG({
+    title: 'Night race',
+    desc: 'Animated pixel-art banner: a red race car number 26 with flame decals overtakes a blue rival on a night road under a striped sunset, with a scrolling city skyline, lamp posts and lane markings.',
+    viewW: W,
+  });
+}
+
+// ----------------------------------------------------------------- dialogue
+// RPG text box: portrait, name tag, the line typed out, a blinking ▼.
+
+export function dialogue(name, text) {
+  const W = 320;
+  const probe = new Canvas(W, 10);
+  const lines = [];
+  let cur = '';
+  for (const word of text.split(' ')) {
+    const next = cur ? `${cur} ${word}` : word;
+    if ([...next].length * 6 <= 252) cur = next;
+    else {
+      lines.push(cur);
+      cur = word;
+    }
+  }
+  if (cur) lines.push(cur);
+  void probe;
+  const H = 22 + lines.length * 11;
+  const c = new Canvas(W, Math.max(H, 46));
+  const h = c.h;
+  c.box(0, 4, W, h - 4, { fill: C.void, border: C.g1, notch: 2 });
+  c.box(2, 6, W - 4, h - 8, { fill: C.void, border: C.raised, notch: 1 });
+
+  // Portrait
+  c.box(8, 11, 32, 30, { fill: C.panel, border: C.line });
+  for (let y = 13; y < 40; y += 3) c.hline(9, y, 30, C.bg);
+  c.sprite(12, 12, BUST.slice(0, 28), PAL);
+
+  // Name tag on the top border
+  const tw = c.measure(name) + 10;
+  c.box(48, 0, tw, 11, { fill: C.btn, border: C.g3 });
+  c.text(53, 2, name, C.bright);
+
+  // Lines, typed one after another over a 12 s loop
+  const CYCLE = 12;
+  const per = 55 / lines.length;
+  lines.forEach((ln, i) => {
+    typed(c, `d${i}`, 50, 15 + i * 11, ln, C.text, 4 + i * per, 4 + (i + 1) * per - 2, CYCLE);
+  });
+  c.use('more', 'more');
+  c.text(W - 16, h - 12, '▼', C.g3);
+  blink(c, 'more', 0.8);
+  c.use('base');
+
+  return c.toSVG({ title: `${name} says`, desc: text });
 }

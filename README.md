@@ -6,8 +6,8 @@
     2. run `node tools/build.mjs`
     3. commit the changed files in assets/
 
-  The two live panels (achievements, activity) are rebuilt every day from the
-  GitHub and LeetCode APIs by .github/workflows/pixel-panels.yml and served
+  The two live panels (achievements, activity) are rebuilt every day from
+  GitHub, LeetCode, Codeforces and CodeChef by .github/workflows/pixel-panels.yml and served
   from the `output` branch, so their numbers are never hand-typed.
 -->
 
@@ -15,12 +15,18 @@
   <img src="assets/hero.svg" width="100%" alt="Himanshu Chandela, software engineer. Focus: deep learning, computer vision, data structures and algorithms. Pixel-art banner of a developer in a green hoodie typing at a desk at night, next to a terminal that compiles an accepted solution and runs a training script.">
 </p>
 
-<p>
-  <img src="assets/headers/status.svg" width="100%" alt="01 Player status: about me"><br>
-  <img src="assets/status.svg" width="100%" alt="Name: Himanshu Chandela. Class: software engineer. Main: C++ and Python. Spec: deep learning and computer vision. Skill: competitive programming and DSA. Title: LeetCode Knight.">
+<p align="center">
+  <img src="assets/race.svg" width="100%" alt="Animated pixel-art night race: a red race car number 26 with flame decals overtakes a blue rival on a neon road under a striped sunset and a scrolling city skyline.">
 </p>
 
-> **▶ HIMANSHU:** Deep learning with TensorFlow / Keras, algorithms in C++, and fixes for the open-source tools I use every day.
+<p>
+  <img src="assets/headers/status.svg" width="100%" alt="01 Player status: about me"><br>
+  <img src="assets/status.svg" width="100%" alt="Name: Himanshu Chandela. Class: software engineer. Main: C++ and Python. Spec: deep learning and computer vision. Skill: competitive programming and DSA. Title: LeetCode Knight and Codeforces Specialist.">
+</p>
+
+<p>
+  <img src="assets/dialogue.svg" width="100%" alt="Himanshu says: Deep learning with TensorFlow / Keras, algorithms in C++, and fixes for the open-source tools I use every day.">
+</p>
 
 <p>
   <img src="assets/headers/inventory.svg" width="100%" alt="02 Inventory: tech stack"><br>
@@ -38,8 +44,8 @@
 </p>
 
 <p>
-  <img src="assets/headers/achievements.svg" width="100%" alt="04 Achievements: LeetCode and GitHub"><br>
-  <a href="https://leetcode.com/u/cogentHeisnberg/"><img src="https://raw.githubusercontent.com/transmogrify-cell/transmogrify-cell/output/achievements.svg" width="100%" alt="LeetCode Knight badge with contest rating, problems solved by difficulty, rated contests and global percentile, plus GitHub contributions in the last year. Updated daily from the LeetCode and GitHub APIs."></a>
+  <img src="assets/headers/achievements.svg" width="100%" alt="04 Achievements: contests and GitHub"><br>
+  <a href="https://leetcode.com/u/cogentHeisnberg/"><img src="https://raw.githubusercontent.com/transmogrify-cell/transmogrify-cell/output/achievements.svg" width="100%" alt="LeetCode Knight badge with contest rating, problems solved by difficulty, rated contests and global percentile; Codeforces and CodeChef ratings; GitHub contributions in the last year. Updated daily."></a>
 </p>
 
 <p>
@@ -49,9 +55,11 @@
 
 <p align="center">
   <img src="assets/headers/save.svg" width="100%" alt="06 Save point: find me online"><br>
-  <a href="https://www.linkedin.com/in/himanshu-chandela-5947a6212/"><img src="assets/buttons/linkedin.svg" height="40" alt="LinkedIn"></a>&nbsp;
-  <a href="https://leetcode.com/u/cogentHeisnberg/"><img src="assets/buttons/leetcode.svg" height="40" alt="LeetCode"></a>&nbsp;
-  <a href="https://transmogrify-cell.github.io/portfolio/"><img src="assets/buttons/portfolio.svg" height="40" alt="Portfolio"></a>
+  <a href="https://www.linkedin.com/in/himanshu-chandela-5947a6212/"><img src="assets/buttons/linkedin.svg" height="30" alt="LinkedIn"></a>&nbsp;
+  <a href="https://leetcode.com/u/cogentHeisnberg/"><img src="assets/buttons/leetcode.svg" height="30" alt="LeetCode"></a>&nbsp;
+  <a href="https://codeforces.com/profile/himcha2006"><img src="assets/buttons/codeforces.svg" height="30" alt="Codeforces"></a>&nbsp;
+  <a href="https://www.codechef.com/users/smack_flame_26"><img src="assets/buttons/codechef.svg" height="30" alt="CodeChef"></a>&nbsp;
+  <a href="https://transmogrify-cell.github.io/portfolio/"><img src="assets/buttons/portfolio.svg" height="30" alt="Portfolio"></a>
 </p>
 
 <p align="center">
