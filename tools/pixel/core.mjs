@@ -27,6 +27,10 @@ export const C = {
   purple: '#bc8cff',
   purpleDk: '#8957e5',
   red: '#f85149',
+  redDk: '#b62324',
+  redHi: '#ff7b72',
+  cyan: '#39c5cf',
+  yellow: '#f2cc60',
   skin: '#e8b48a',
   skinDk: '#c28560',
   hair: '#3b2a20',
@@ -291,10 +295,11 @@ export class Canvas {
     return this;
   }
 
-  toSVG({ title, desc = '', scale = 3 } = {}) {
+  // viewW: show only the left viewW columns (scrolling layers draw past it).
+  toSVG({ title, desc = '', scale = 3, viewW = this.w } = {}) {
     const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const out = [
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.w} ${this.h}" width="${this.w * scale}" height="${this.h * scale}" shape-rendering="crispEdges" role="img" aria-labelledby="t d">`,
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${viewW} ${this.h}" width="${viewW * scale}" height="${this.h * scale}" shape-rendering="crispEdges" role="img" aria-labelledby="t d">`,
       `<title id="t">${esc(title)}</title>`,
       `<desc id="d">${esc(desc)}</desc>`,
     ];

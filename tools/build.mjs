@@ -18,6 +18,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LIVE = process.argv.includes('--live');
 const LOGIN = process.env.GH_LOGIN || 'transmogrify-cell';
 const LEETCODE_USER = 'cogentHeisnberg';
+const CODEFORCES_USER = 'himcha2006';
+const CODECHEF_USER = 'smack_flame_26';
 
 // ------------------------------------------------------------- the content
 // Everything below is checked against public data (GitHub API, LeetCode
@@ -29,14 +31,14 @@ const STATUS = [
   ['MAIN', 'C++ · PYTHON'],
   ['SPEC', 'DEEP LEARNING · COMPUTER VISION'],
   ['SKILL', 'COMPETITIVE PROGRAMMING · DSA'],
-  ['TITLE', 'LEETCODE KNIGHT'],
+  ['TITLE', 'LEETCODE KNIGHT · CF SPECIALIST'],
 ];
 
 const SECTIONS = [
   { slug: 'status', n: 1, title: 'PLAYER STATUS', sub: 'about me', icon: 'player' },
   { slug: 'inventory', n: 2, title: 'INVENTORY', sub: 'tech stack', icon: 'inventory' },
   { slug: 'quests', n: 3, title: 'QUEST LOG', sub: 'projects + open source', icon: 'quest' },
-  { slug: 'achievements', n: 4, title: 'ACHIEVEMENTS', sub: 'leetcode + github', icon: 'trophy' },
+  { slug: 'achievements', n: 4, title: 'ACHIEVEMENTS', sub: 'contests + github', icon: 'trophy' },
   { slug: 'activity', n: 5, title: 'ACTIVITY', sub: 'contribution graph', icon: 'activity' },
   { slug: 'save', n: 6, title: 'SAVE POINT', sub: 'find me online', icon: 'save' },
 ];
@@ -122,6 +124,8 @@ const QUESTS = [
 const BUTTONS = [
   { slug: 'linkedin', label: 'LINKEDIN', glyph: 'linkedin' },
   { slug: 'leetcode', label: 'LEETCODE', glyph: 'leetcode' },
+  { slug: 'codechef', label: 'CODECHEF', glyph: 'codechef' },
+  { slug: 'codeforces', label: 'CODEFORCES', glyph: 'codeforces' },
   { slug: 'portfolio', label: 'PORTFOLIO', glyph: 'globe' },
 ];
 
@@ -168,6 +172,44 @@ async function fetchLeetCode(username) {
   };
 }
 
+async function fetchCodeforces(handle) {
+  const get = async (path) => {
+    const res = await fetch(`https://codeforces.com/api/${path}`, { headers: { 'User-Agent': 'pixel-readme' } });
+    const body = await res.json();
+    if (!res.ok || body.status !== 'OK') throw new Error(`Codeforces: ${res.status} ${body.comment ?? ''}`);
+    return body.result;
+  };
+  const [info] = await get(`user.info?handles=${handle}`);
+  const history = await get(`user.rating?handle=${handle}`);
+  return { handle, rating: info.rating, maxRating: info.maxRating, rank: info.rank, contests: history.length };
+}
+
+// CodeChef has no public API; the profile page embeds the rating history.
+async function fetchCodeChef(handle) {
+  const res = await fetch(`https://www.codechef.com/users/${handle}`, { headers: { 'User-Agent': 'Mozilla/5.0 (pixel-readme)' } });
+  if (!res.ok) throw new Error(`CodeChef: HTTP ${res.status}`);
+  const m = (await res.text()).match(/all_rating = (\[.*?\]);/);
+  if (!m) throw new Error('CodeChef: rating history not found');
+  const history = JSON.parse(m[1]);
+  if (!history.length) throw new Error('CodeChef: no rated contests');
+  const ratings = history.map((h) => Number(h.rating));
+  const rating = ratings.at(-1);
+  const stars = [1400, 1600, 1800, 2000, 2200, 2500].filter((t) => rating >= t).length + 1;
+  return { handle, rating, maxRating: Math.max(...ratings), stars, contests: history.length };
+}
+
+// Codeforces and CodeChef are extras: if either is down, keep its last good
+// numbers instead of failing the whole run.
+async function orCached(name, fn, cached) {
+  try {
+    return await fn();
+  } catch (error) {
+    if (!cached) throw error;
+    console.warn(`${name} unavailable, keeping cached numbers: ${error.message}`);
+    return cached;
+  }
+}
+
 // Decide what the achievements panel shows when LeetCode can't be reached
 // (it sits behind Cloudflare and sometimes refuses CI runners).
 //   error  - the Error thrown by fetchLeetCode
@@ -202,12 +244,19 @@ async function main() {
     } catch (error) {
       leetcode = onLeetCodeFailure(error, snapshot.leetcode);
     }
-    data = { syncedAt: new Date().toISOString().slice(0, 10), leetcode, github };
+    const codeforces = await orCached('Codeforces', () => fetchCodeforces(CODEFORCES_USER), snapshot.codeforces);
+    const codechef = await orCached('CodeChef', () => fetchCodeChef(CODECHEF_USER), snapshot.codechef);
+    data = { syncedAt: new Date().toISOString().slice(0, 10), leetcode, codeforces, codechef, github };
     await writeFile(snapshotPath, `${JSON.stringify(data)}\n`);
   }
 
   const written = await Promise.all([
     put('assets/hero.svg', art.hero()),
+    put('assets/race.svg', art.race()),
+    put(
+      'assets/dialogue.svg',
+      art.dialogue('HIMANSHU', 'Deep learning with TensorFlow / Keras, algorithms in C++, and fixes for the open-source tools I use every day.'),
+    ),
     put('assets/status.svg', art.playerStatus(STATUS)),
     put('assets/inventory.svg', art.inventory(POCKETS)),
     put('assets/divider.svg', art.divider()),
