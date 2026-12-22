@@ -1,8 +1,8 @@
 name: pixel panels
 
-# Rebuilds the two live README panels (achievements, activity) from the GitHub
-# and LeetCode APIs and publishes them to the `output` branch, which the
-# README reads. Replaces the old Pac-Man workflow that wrote to the same branch.
+# Redraws the live README pictures (contribution mountain, contest ratings,
+# pull-request states) and publishes them to the `output` branch, which the
+# README reads.
 on:
   schedule:
     - cron: "23 1 * * *" # daily, 01:23 UTC
@@ -43,7 +43,7 @@ jobs:
         working-directory: dist
         run: |
           git init -q -b output
-          git add achievements.svg activity.svg
+          git add ./*.svg
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -qm "Update live pixel panels"
