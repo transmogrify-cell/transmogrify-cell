@@ -32,7 +32,7 @@ I build desktop apps and computer vision that runs in the browser, solve contest
     <td width="50%" valign="top">
       <img src="assets/projects/flake-finance.svg" width="100%" alt="Bills being scanned into three ledgers, each depreciating the same asset its own way">
       <br><b>Flake Finance</b> · Private code
-      <br>A fixed asset register for Indian companies. It reads uploaded bills and statements, leaves only the exceptions to the accountant, and depreciates each asset in statutory, tax and management books side by side.
+      <br>A fixed asset register for Indian companies. It reads uploaded bills and statements, leaves only the exceptions to the accountant, and depreciates each asset in statutory, tax and management books.
       <br><sub>Python, FastAPI, Next.js, PostgreSQL</sub>
     </td>
   </tr>
