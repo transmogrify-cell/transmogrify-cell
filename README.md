@@ -4,12 +4,13 @@
   Project covers live in assets/projects/. The mountain, the contest ratings
   and the pull-request badges are redrawn every day from the GitHub, LeetCode,
   Codeforces and CodeChef APIs by .github/workflows/pixel-panels.yml and served
-  from the `output` branch.
+  from the `output` branch. The mountain is drawn twice, by day and by night:
+  sky/ is a small Vercel function that shows the one for the time in India.
 -->
 
-<img src="https://raw.githubusercontent.com/transmogrify-cell/transmogrify-cell/output/mountain.svg" width="100%" alt="Himanshu Chandela, software engineer. The last year of GitHub contributions drawn as a mountain range at night: one peak per week, higher for busier weeks, with a flag on the best week and one tree for every active day.">
+<img src="https://transmogrify-mountain.vercel.app/mountain.svg" width="100%" alt="Himanshu Chandela, software engineer. The last year of GitHub contributions drawn as a mountain range: one peak per week, higher for busier weeks, with a flag on the best week and one tree for every active day. The sun is out from 6 am to 6 pm in India, and the moon at night.">
 
-<p align="center"><sub>My GitHub contributions. Each peak is a week, each tree is an active day. Redrawn daily.</sub></p>
+<p align="center"><sub>My GitHub contributions, redrawn daily. Each peak is a week, each tree is an active day, and the sky follows the time in India.</sub></p>
 
 I build desktop apps and computer vision that runs in the browser, solve contest problems in C++, and fix bugs in open-source projects. [Portfolio](https://transmogrify-cell.github.io/portfolio/) · [LinkedIn](https://www.linkedin.com/in/himanshu-chandela-5947a6212/)
 
