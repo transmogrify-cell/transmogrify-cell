@@ -6,14 +6,15 @@
 //
 // The live panels (mountain, contest ratings, pull-request states) are rebuilt
 // every day by .github/workflows/pixel-panels.yml and served from the `output`
-// branch, so no number in them is ever typed by hand.
+// branch, so no number in them is ever typed by hand. The mountain has a day and
+// a night version; sky/ picks which one the README shows.
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { prState, ratings } from './pixel/badges.mjs';
 import { cover, COVERS } from './pixel/covers.mjs';
-import { mountain } from './pixel/mountain.mjs';
+import { mountain, SCENES } from './pixel/mountain.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LIVE = process.argv.includes('--live');
@@ -166,7 +167,7 @@ async function main() {
   }
 
   for (const slug of Object.keys(COVERS)) await put(`assets/projects/${slug}.svg`, cover(slug));
-  await put('dist/mountain.svg', mountain(data, TITLE));
+  for (const scene of Object.keys(SCENES)) await put(`dist/mountain-${scene}.svg`, mountain(data, TITLE, scene));
   for (const [site, svg] of Object.entries(ratings(data))) await put(`dist/${site}.svg`, svg);
   for (const key of Object.keys(PULLS)) await put(`dist/pr-${key}.svg`, prState(data.pulls[key]));
 }

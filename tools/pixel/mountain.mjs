@@ -7,6 +7,9 @@
 // Tall weeks are drawn first and short ones last, so every summit stays
 // visible in front of the bigger ones behind it. The rock is seeded from the
 // week's date, so a week keeps its shape while it drifts left over the year.
+//
+// It is drawn twice, by day and by night. sky/api/mountain.mjs picks the one
+// that fits the time in India.
 
 import { Canvas, C } from './core.mjs';
 import { blink, frames } from './motion.mjs';
@@ -18,7 +21,7 @@ const X1 = 312;
 const GROUND = 150; // where the range meets the plain
 const TOP = 60; // the best week always reaches this row
 const RISE = GROUND - TOP;
-const LEVELS = [null, '#0f5230', C.g1, C.g2, C.g3];
+const ORB = { y: 92, r: 13 }; // the moon and the sun hang at the same height
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
 const utc = (date) => new Date(`${date}T00:00:00Z`);
@@ -61,17 +64,61 @@ export function weekly(days) {
   return weeks;
 }
 
-// Four tones per zone: moonlit, half-lit, shade, deep shade.
-const SNOW = ['#f0f6fc', '#cddcea', '#8fa8c2', '#6b85a3'];
-const ROCK = ['#6b8599', '#506a7b', '#2d4253', '#213242'];
-const MOSS = ['#2f7d4c', '#256740', '#154530', '#103626'];
-const HAZE = '#27466a';
+// Rock tones run lit, half-lit, shade, deep shade. Trees follow GitHub's two
+// themes: a busier day is brighter at night and darker by day.
+const NIGHT = {
+  sky: ['#010409', '#030914', '#06101f', '#09182c', '#0d2139', '#122b47', '#183655'],
+  glow: ['#a9c4e6', 0.13, 0.06],
+  orb: moonAndStars,
+  snow: ['#f0f6fc', '#cddcea', '#8fa8c2', '#6b85a3'],
+  rock: ['#6b8599', '#506a7b', '#2d4253', '#213242'],
+  moss: ['#2f7d4c', '#256740', '#154530', '#103626'],
+  haze: '#27466a',
+  plain: '#0a1915',
+  grass: '#143527',
+  trees: [null, '#0f5230', C.g1, C.g2, C.g3],
+  treeShade: ['#04110d', 0.5],
+  trunk: '#2a221b',
+  frame: C.line,
+  name: C.bright,
+  nameShadow: '#0f2a47',
+  count: C.g3,
+  label: C.gray,
+  best: C.bright,
+  month: C.dim,
+  pole: C.text,
+};
 
-function peak(c, x, h, seed) {
+const DAY = {
+  sky: ['#6db6ef', '#7dc0f2', '#8ecaf5', '#a0d4f7', '#b3def9', '#c6e7fb', '#d9f0fd'],
+  glow: ['#fff6cf', 0.6, 0.3],
+  orb: sunAndClouds,
+  snow: ['#ffffff', '#e6f0f9', '#b7cee4', '#98b5d2'],
+  rock: ['#a7b4c0', '#8a9aa9', '#63768a', '#52657a'],
+  moss: ['#6cbb5a', '#55a349', '#3b8240', '#2e6c37'],
+  haze: '#a9d3f2',
+  plain: '#c3e5a5',
+  grass: '#8fc873',
+  trees: [null, '#79c97f', '#3fae58', '#2a8a45', '#1a5c30'],
+  treeShade: ['#0b3d1e', 0.35],
+  trunk: '#6b4a2f',
+  frame: '#4a86b8',
+  name: '#0a2540',
+  nameShadow: '#b5dcf8',
+  count: '#0d5323',
+  label: '#16395c',
+  best: '#0a2540',
+  month: '#3a6b35',
+  pole: '#3b4a5a',
+};
+
+export const SCENES = { night: NIGHT, day: DAY };
+
+function peak(c, s, x, h, seed) {
   const r = rng(seed);
   const far = Math.round((h / RISE) * 5) / 5; // taller = further back = hazier
-  const zone = (tones, amount) => tones.map((t) => mix(t, HAZE, far * amount));
-  const [snow, rock, moss] = [zone(SNOW, 0.04), zone(ROCK, 0.3), zone(MOSS, 0.42)];
+  const zone = (tones, amount) => tones.map((t) => mix(t, s.haze, far * amount));
+  const [snow, rock, moss] = [zone(s.snow, 0.04), zone(s.rock, 0.3), zone(s.moss, 0.42)];
 
   const wobbleL = noise(r, 5);
   const wobbleR = noise(r, 5);
@@ -107,21 +154,32 @@ function peak(c, x, h, seed) {
   }
 }
 
-function sky(c, keepClear) {
-  const bands = ['#010409', '#030914', '#06101f', '#09182c', '#0d2139', '#122b47', '#183655'];
+function sky(c, s, orb, keepClear) {
   const edge = [1, 26, 48, 68, 86, 104, 124, GROUND];
-  const at = (y) => bands[edge.findIndex((e, i) => y >= e && y < edge[i + 1])];
-  const moon = { x: 58, y: 92, r: 13 };
+  const at = (y) => s.sky[edge.findIndex((e, i) => y >= e && y < edge[i + 1])];
+  const [light, near, far] = s.glow;
   for (let y = 1; y < GROUND; y++) {
     for (let x = 1; x < W - 1; x++) {
       // One dithered row where two bands meet.
       const row = edge.includes(y + 1) && x % 2 === 0 ? y + 1 : y;
-      const d = Math.hypot(x - moon.x, y - moon.y);
-      const glow = d < 19 ? 0.13 : d < 27 ? 0.06 : 0;
-      c.px(x, y, glow ? mix(at(row) ?? at(y), '#a9c4e6', glow) : at(row) ?? at(y));
+      const d = Math.hypot(x - orb.x, y - orb.y);
+      const glow = d < 19 ? near : d < 27 ? far : 0;
+      c.px(x, y, glow ? mix(at(row) ?? at(y), light, glow) : at(row) ?? at(y));
     }
   }
+  s.orb(c, orb, keepClear);
+}
 
+function disc(c, { x: ox, y: oy, r }, lit, shade) {
+  for (let y = -r; y <= r; y++) {
+    for (let x = -r; x <= r; x++) {
+      if (x * x + y * y > r ** 2 + 3) continue;
+      c.px(ox + x, oy + y, (x + 4) ** 2 + (y + 3) ** 2 > (r + 1) ** 2 ? shade : lit);
+    }
+  }
+}
+
+function moonAndStars(c, moon, keepClear) {
   const r = rng('stars');
   for (let i = 0; i < 90; i++) {
     const x = 4 + Math.floor(r() * (W - 8));
@@ -136,35 +194,53 @@ function sky(c, keepClear) {
   blink(c, 'twB', 4.6, { delay: 1.7, low: 0.15 });
   c.use('base');
 
-  for (let y = -moon.r; y <= moon.r; y++) {
-    for (let x = -moon.r; x <= moon.r; x++) {
-      if (x * x + y * y > moon.r ** 2 + 3) continue;
-      c.px(moon.x + x, moon.y + y, (x + 4) ** 2 + (y + 3) ** 2 > (moon.r + 1) ** 2 ? '#c3d1df' : '#e6edf5');
-    }
-  }
+  disc(c, moon, '#e6edf5', '#c3d1df');
   for (const [x, y, w, h] of [[-6, -6, 4, 3], [-5, -7, 2, 1], [3, 1, 4, 3], [4, 4, 2, 1], [-7, 3, 3, 2], [2, -9, 3, 2], [-1, 8, 4, 2], [7, -4, 2, 2]]) {
     c.rect(moon.x + x, moon.y + y, w, h, '#b4c4d5');
   }
 }
 
-function forest(c, days, dayX) {
+const CLOUDS = [
+  ['..........#####.............', '.......##########..####.....', '....##############.#######..', '..##########################', '.###########################', '++##########################', '..++++++++++++++++++++++++..'],
+  ['......####........', '...#########.###..', '.#################', '##################', '.++++++++++++++++.'],
+];
+
+function sunAndClouds(c, sun) {
+  disc(c, sun, '#ffd84a', '#ffc12e');
+  // Eight rays, every other one long, trading places.
+  frames(c, 'ray', 2, 2, (f) => {
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      for (let d = sun.r + 4; d < sun.r + (i % 2 === f ? 10 : 7); d++) {
+        c.rect(Math.round(sun.x + Math.cos(a) * d), Math.round(sun.y + Math.sin(a) * d), 2, 2, '#ffc12e');
+      }
+    }
+  });
+  [[104, 60, 0, 30], [18, 54, 1, 18], [170, 82, 1, 26]].forEach(([x, y, kind, reach], i) => {
+    c.use(`cloud${i}`).sprite(x, y, CLOUDS[kind], { '#': '#ffffff', '+': '#d3e7f6' });
+    c.style(`.cloud${i}{animation:cloud${i} ${reach * 2}s steps(${reach},end) infinite alternate}@keyframes cloud${i}{to{transform:translateX(${reach}px)}}`);
+  });
+}
+
+function forest(c, s, days, dayX) {
   days
     .map(([date, , level], i) => ({ x: Math.round(dayX(i)), y: GROUND + 3 + Math.floor(rng(date)() * 8), level }))
     .filter((t) => t.level > 0)
     .sort((a, b) => a.y - b.y)
     .forEach(({ x, y, level }) => {
       const tall = 3 + level;
-      const lit = LEVELS[level];
-      const dark = mix(lit, '#04110d', 0.5);
+      const lit = s.trees[level];
+      const dark = mix(lit, ...s.treeShade);
       for (let j = 0; j < tall; j++) {
         const half = Math.floor((j + 1) / 2);
         for (let k = -half; k <= half; k++) c.px(x + k, y - tall + j, k > 0 ? dark : lit);
       }
-      c.px(x, y, '#2a221b');
+      c.px(x, y, s.trunk);
     });
 }
 
-export function mountain({ github, syncedAt }, { name, role }) {
+export function mountain({ github, syncedAt }, { name, role }, scene = 'night') {
+  const s = SCENES[scene];
   const { days, total } = github;
   const weeks = weekly(days);
   const best = weeks.reduce((m, w) => (w.total > m.total ? w : m));
@@ -185,8 +261,14 @@ export function mountain({ github, syncedAt }, { name, role }) {
   const markW = c.measure(`${mark}${best.total}`);
   const mx = fx - 5 - markW > X0 ? fx - 5 - markW : fx + 13;
 
-  c.box(0, 0, W, H, { fill: C.void, border: C.line, notch: 2 });
-  sky(c, [
+  // The moon or sun takes the first spot no tall week stands in front of.
+  const ridge = (x) => Math.min(...weeks.map((w, i) => GROUND - (w.total && height(w.total)) + Math.abs(x - weekX(i)) / 0.6));
+  const free = (x) => Math.min(ridge(x - ORB.r), ridge(x), ridge(x + ORB.r));
+  const spots = [58, 100, 142, 184, 226, 262];
+  const orbX = spots.find((x) => free(x) > ORB.y + ORB.r) ?? spots.reduce((a, b) => (free(b) > free(a) ? b : a));
+
+  c.box(0, 0, W, H, { fill: s.sky[0], border: s.frame, notch: 2 });
+  sky(c, s, { ...ORB, x: orbX }, [
     [mx, TOP - 11, markW, 7],
     [11, 11, nameW, 14],
     [11, 30, c.measure(role), 7],
@@ -194,15 +276,16 @@ export function mountain({ github, syncedAt }, { name, role }) {
     [right - c.measure(unit), 30, c.measure(unit), 7],
   ]);
 
+  c.use('land'); // a layer of its own, so stars and clouds stay behind it
   weeks
     .map((w, i) => ({ ...w, x: weekX(i) }))
     .filter((w) => w.total > 0)
     .sort((a, b) => b.total - a.total)
-    .forEach((w) => peak(c, w.x, height(w.total), w.start));
+    .forEach((w) => peak(c, s, w.x, height(w.total), w.start));
 
-  c.rect(1, GROUND, W - 2, H - GROUND - 1, '#0a1915');
-  c.hline(1, GROUND, W - 2, '#143527');
-  forest(c, days, dayX);
+  c.rect(1, GROUND, W - 2, H - GROUND - 1, s.plain);
+  c.hline(1, GROUND, W - 2, s.grass);
+  forest(c, s, days, dayX);
 
   // Each month label sits on the 1st of that month.
   days.forEach(([date], i) => {
@@ -210,24 +293,25 @@ export function mountain({ github, syncedAt }, { name, role }) {
     if (d.getUTCDate() !== 1) return;
     const label = MONTHS[d.getUTCMonth()];
     const x = Math.round(dayX(i));
-    if (x + c.measure(label) <= X1) c.text(x, H - 13, label, C.dim);
+    if (x + c.measure(label) <= X1) c.text(x, H - 13, label, s.month);
   });
 
   // The flag, and what it marks.
   if (best.total > 0) {
-    c.vline(fx, TOP - 11, 12, C.text);
+    c.vline(fx, TOP - 11, 12, s.pole);
     frames(c, 'flag', 2, 1.2, (f) => {
       c.rect(fx + 1, TOP - 11, 4, 5, C.red);
       c.rect(fx + 5, TOP - (f ? 10 : 11), 3, 4, f ? C.redDk : C.red);
     });
-    c.text(c.text(mx, TOP - 11, mark, C.gray), TOP - 11, String(best.total), C.bright);
+    c.use('land');
+    c.text(c.text(mx, TOP - 11, mark, s.label), TOP - 11, String(best.total), s.best);
   }
 
-  c.text(12, 12, name, '#0f2a47', { scale: 2 });
-  c.text(11, 11, name, C.bright, { scale: 2 });
-  c.text(11, 30, role, C.gray);
-  c.text(right - countW, 11, count, C.g3, { scale: 2 });
-  c.text(right - c.measure(unit), 30, unit, C.gray);
+  c.text(12, 12, name, s.nameShadow, { scale: 2 });
+  c.text(11, 11, name, s.name, { scale: 2 });
+  c.text(11, 30, role, s.label);
+  c.text(right - countW, 11, count, s.count, { scale: 2 });
+  c.text(right - c.measure(unit), 30, unit, s.label);
 
   const active = days.filter(([, n]) => n > 0).length;
   return c.toSVG({
