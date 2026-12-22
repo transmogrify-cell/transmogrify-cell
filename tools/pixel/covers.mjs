@@ -258,13 +258,64 @@ function salary() {
   return c;
 }
 
+const RUPEE = ['#######', '...##..', '#######', '....#..', '####...', '..#....', '...#...', '....#..', '.....#.'];
+
+function flakeFinance() {
+  const c = stage('#0d1420');
+  // Bills going in: two sheets and the receipt being read
+  c.rect(9, 13, 27, 34, '#7d8a99').rect(13, 17, 27, 36, '#b4bfcb');
+  const [x, y] = [17, 21];
+  c.rect(x, y, 27, 40, '#eef2f6');
+  for (let i = 0; i < 27; i += 4) c.rect(x + i, y + 39, 2, 1, '#0d1420').px(x + i + 1, y + 38, '#0d1420');
+  c.sprite(x + 10, y + 4, RUPEE, { '#': '#1d2733' });
+  [[17, 6], [13, 7], [19, 5], [11, 8]].forEach(([w, n], i) => c.rect(x + 3, y + 17 + i * 5, w - 4, 1, '#8b98a7').rect(x + 24 - n, y + 17 + i * 5, n, 1, '#3b4857'));
+  frames(c, 'scan', 4, 2.4, (f) => c.rect(x - 2, y + 6 + f * 9, 31, 1, C.cyan));
+  frames(c, 'feed', 3, 0.9, (f) => {
+    for (let i = 0; i < 3; i++) c.sprite(49 + i * 4, 35, ['#..', '.#.', '..#', '.#.', '#..'], { '#': i === f ? C.cyan : C.mute });
+  });
+  // The same asset losing value in three books at once
+  [['ACT', C.blue, [30, 24, 18, 12, 6]], ['TAX', C.amber, [30, 19, 12, 8, 5]], ['MGT', C.purple, [30, 27, 22, 15, 6]]].forEach(([book, col, values], i) => {
+    const bx = 65 + i * 30;
+    c.box(bx, 10, 27, 52, { fill: C.panel, border: C.line });
+    c.rect(bx + 1, 11, 25, 10, col);
+    c.text(bx + 14 - c.measure(book) / 2, 12, book, INK);
+    values.forEach((v, k) => c.rect(bx + 4 + k * 4, 58 - v, 3, v, col));
+    c.hline(bx + 3, 58, 21, C.mute);
+  });
+  return c;
+}
+
+function shoppingTrends() {
+  const c = stage(C.bg);
+  // Spend by category
+  c.vline(12, 12, 47, C.mute).hline(12, 59, 45, C.mute);
+  [[34, C.blue], [41, C.purple], [29, C.amber], [22, C.g3]].forEach(([v, col], i) => c.rect(16 + i * 10, 59 - v, 8, v, col));
+  // Purchases by season
+  const slices = [[0.27, '#79c0ff'], [0.51, C.g2], [0.75, C.yellow], [1, '#e5813a']];
+  for (let dy = -17; dy <= 17; dy++) {
+    for (let dx = -17; dx <= 17; dx++) {
+      const d = Math.hypot(dx, dy);
+      if (d > 17.3 || d < 7.5) continue;
+      const turn = (Math.atan2(dy, dx) / (2 * Math.PI) + 1.25) % 1;
+      c.px(82 + dx, 36 + dy, slices.find(([end]) => turn < end)[1]);
+    }
+  }
+  // Correlation matrix, in the notebook's own browns and yellows
+  const heat = ['#3e2723', '#6d4c41', '#b98634', '#ffca28', '#ffeb3b'];
+  const cell = [[4, 1, 2, 0], [1, 4, 0, 1], [2, 0, 4, 3], [0, 1, 3, 4]];
+  cell.forEach((row, j) => row.forEach((v, i) => c.rect(109 + i * 11, 15 + j * 11, 10, 10, heat[v])));
+  return c;
+}
+
 export const COVERS = {
   rice: [rice, 'Rice floating over a code editor, with three screenshots attached to one question'],
+  'flake-finance': [flakeFinance, 'Bills being scanned into three ledgers, each depreciating the same asset its own way'],
   'smart-vision': [smartVision, 'A camera view with boxes around a person and a cup, and keypoints on a hand'],
   'person-recognizer': [personRecognizer, 'A cropped face matched to the name Alice, ahead of Bob and Unknown'],
   'image-trainer': [imageTrainer, 'Apple and banana photos flowing into a Train button, then an apple being recognised'],
   predictplay: [predictPlay, 'A football pitch next to a card of match odds'],
   'salary-prediction': [salary, 'A scatter plot of pay against experience with a fitted curve and a prediction form'],
+  'shopping-trends': [shoppingTrends, 'A bar chart, a ring chart and a correlation matrix of shopping data'],
 };
 
 export function cover(slug) {
