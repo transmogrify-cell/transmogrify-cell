@@ -30,43 +30,57 @@ I build desktop apps and computer vision that runs in the browser, solve contest
       <br><sub>Swift, JavaScript</sub>
     </td>
     <td width="50%" valign="top">
+      <img src="assets/projects/flake-finance.svg" width="100%" alt="Bills being scanned into three ledgers, each depreciating the same asset its own way">
+      <br><b>Flake Finance</b> · Private code
+      <br>A fixed asset register for Indian companies. It reads uploaded bills and statements, leaves only the exceptions to the accountant, and depreciates each asset in statutory, tax and management books side by side.
+      <br><sub>Python, FastAPI, Next.js, PostgreSQL</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <a href="https://transmogrify-cell.github.io/tm-clone/smart-vision-trainer/"><img src="assets/projects/smart-vision.svg" width="100%" alt="A camera view with boxes around a person and a cup, and keypoints on a hand"></a>
       <br><b><a href="https://transmogrify-cell.github.io/tm-clone/smart-vision-trainer/">Smart Vision Trainer</a></b> · <a href="https://github.com/transmogrify-cell/tm-clone/tree/main/smart-vision-trainer">Code</a>
       <br>Finds everyday objects, faces and hands in your webcam as soon as it loads, then learns the classes you add yourself. Images never leave the browser.
       <br><sub>TypeScript, React, TensorFlow.js</sub>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <a href="https://transmogrify-cell.github.io/person-recognizer/"><img src="assets/projects/person-recognizer.svg" width="100%" alt="A cropped face matched to the name Alice, ahead of Bob and Unknown"></a>
       <br><b><a href="https://transmogrify-cell.github.io/person-recognizer/">Person Recognizer</a></b> · <a href="https://github.com/transmogrify-cell/person-recognizer">Code</a>
       <br>Add photos of the people you choose, train in the browser, and get precision and recall for each person. It says "Unknown" when it isn't sure.
       <br><sub>TypeScript, React, TensorFlow.js</sub>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="https://transmogrify-cell.github.io/image-classifier/"><img src="assets/projects/image-trainer.svg" width="100%" alt="Apple and banana photos flowing into a Train button, then an apple being recognised"></a>
       <br><b><a href="https://transmogrify-cell.github.io/image-classifier/">Image Trainer</a></b> · <a href="https://github.com/transmogrify-cell/image-classifier">Code</a>
       <br>Collect images, train a classifier and test it live on one page. A <a href="https://github.com/transmogrify-cell/tm-clone">TypeScript version</a> also exports to Keras and TensorFlow Lite.
       <br><sub>JavaScript, TensorFlow.js</sub>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <a href="https://github.com/transmogrify-cell/predictplay"><img src="assets/projects/predictplay.svg" width="100%" alt="A football pitch next to a card of match odds"></a>
       <br><b><a href="https://github.com/transmogrify-cell/predictplay">PredictPlay</a></b>
       <br>A sports-betting simulator with fixtures, bet slips and a demo wallet. No real money, everything is saved in the browser.
       <br><sub>JavaScript, React, Tailwind CSS</sub>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="https://github.com/transmogrify-cell/SalaryPrediction"><img src="assets/projects/salary-prediction.svg" width="100%" alt="A scatter plot of pay against experience with a fitted curve and a prediction form"></a>
       <br><b><a href="https://github.com/transmogrify-cell/SalaryPrediction">SalaryPrediction</a></b>
       <br>Estimates a developer's salary from country, education and experience, trained on the Stack Overflow survey.
       <br><sub>Python, scikit-learn, Streamlit</sub>
     </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/transmogrify-cell/EDA-ShoppingTrends-Analysis."><img src="assets/projects/shopping-trends.svg" width="100%" alt="A bar chart, a ring chart and a correlation matrix of shopping data"></a>
+      <br><b><a href="https://github.com/transmogrify-cell/EDA-ShoppingTrends-Analysis.">ShoppingTrends EDA</a></b>
+      <br>A notebook on how spending changes with age, gender, product category, subscription and payment method.
+      <br><sub>Python, pandas, seaborn</sub>
+    </td>
   </tr>
 </table>
 
-Also: [ShoppingTrends EDA](https://github.com/transmogrify-cell/EDA-ShoppingTrends-Analysis.) in pandas, and Bus Adda, Fact Club and AI Video Metadata [on my portfolio](https://transmogrify-cell.github.io/portfolio/#projects).
+Also: Bus Adda, Fact Club and AI Video Metadata [on my portfolio](https://transmogrify-cell.github.io/portfolio/#projects).
 
 ## Open source
 
